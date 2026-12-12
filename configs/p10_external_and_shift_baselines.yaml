@@ -1,0 +1,58 @@
+schema: p10_external_and_shift_baselines_v1
+dataset:
+  name: UCI_ElectricityLoadDiagrams20112014
+  doi: 10.24432/C58C86
+  raw_path: data/uci_electricity/LD2011_2014.txt
+  cache_path: data/uci_electricity/electricity_float32.npz
+  raw_zip_sha256: f6c4d0e0df12ecdb9ea008dd6eef3518adb52c559d04a9bac2e1b81dcfc8d4e1
+  year: 2014
+  active_fraction_threshold: 0.90
+  client_split_seed: 20260719
+  train_clients: 160
+  validation_clients: 60
+  train_weeks: [0, 32]
+  validation_weeks: [32, 40]
+  test_weeks: [40, 52]
+episode:
+  context_points: 32
+  ridge_penalty: 1.0
+  fourier_harmonics: 4
+  train_examples: 65536
+  validation_examples: 32768
+  test_libraries: 16
+  examples_per_library: 2048
+library_sizes: [2, 10, 112]
+evidence_model:
+  kind: hist_gradient_boosting
+  learning_rate: 0.08
+  max_iter: 200
+  max_leaf_nodes: 15
+  min_samples_leaf: 40
+  l2_regularization: 0.001
+  platt_max_iter: 1000
+moe_router:
+  width: 16
+  steps: 2500
+  batch_size: 512
+  lr: 0.001
+  weight_decay: 0.0
+label_shift:
+  methods: [uncorrected, known_prior, soft_bbse, mixture_mle]
+  prior_clip: [0.0001, 0.9999]
+gaussian_label_shift_audit:
+  source_root: results/raw/p6_gaussian_confirmatory_v1_20260719
+  estimation_batch_sizes: [256, 1024, 8192, 32768]
+  repeats: 64
+seeds: [101, 202, 303, 404, 505]
+analysis:
+  bootstrap_draws: 5000
+  bootstrap_seed: 20260719
+  primary_real_contrast: bf_gate_minus_single_aggregate_natural_mse
+  secondary_moe_contrast: bf_gate_minus_moe_aggregate_natural_mse
+  external_success:
+    bf_minus_single_ci_upper_below_zero: true
+    minimum_collision_auc: 0.75
+  no_claims:
+    - universal_real_world_generalization
+    - bf_gate_superior_to_moe
+    - unknown_prior_estimation_at_arbitrary_rare_rates

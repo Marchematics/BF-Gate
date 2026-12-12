@@ -1,0 +1,70 @@
+schema: bf_gate_sinusoid_confirmatory_v1
+family: sinusoid
+sinusoid:
+  k1: 8
+  k2: 8
+  sigma: 0.2
+  amplitude_range: [0.5, 1.5]
+  frequency_range: [0.8, 1.2]
+library_sizes:
+  low: 2
+  critical: 10
+  high: 112
+training_level: low
+gate_training_library_size: 2
+model:
+  d_model: 64
+  expert_layers: 2
+  gate_layers: 2
+  n_heads: 4
+  mlp_ratio: 2
+  dropout: 0.0
+supervised_e2e_model:
+  d_model: 64
+  layers: 5
+  n_heads: 4
+  mlp_ratio: 2
+  dropout: 0.0
+training_collision_probability: 0.5
+loss:
+  lambda_collision: 1.0
+  lambda_single: 1.0
+  lambda_common: 1.0
+optimizer:
+  lr: 0.0008
+  min_lr: 0.00008
+  betas: [0.9, 0.95]
+  weight_decay: 0.01
+  grad_clip: 1.0
+training:
+  steps: 12000
+  modular_only_steps: 6000
+  batch_size: 256
+  eval_every: 2000
+evaluation:
+  monitor_examples: 2048
+  examples_per_library: 1024
+  libraries: 64
+  balanced_gate_examples: 65536
+  batch_size: 512
+calibration:
+  examples: 65536
+  libraries: 64
+  library_size: 16
+  seed_offset: 740000
+analysis:
+  bootstrap_draws: 2000
+  reliability_bins: 15
+  primary_outcomes:
+    - aggregate_relative_single_expert_risk_reduction
+    - final_minus_single_mse
+    - natural_gate_brier
+    - natural_gate_nll
+  primary_gates:
+    relative_risk_reduction_ci_lower_gt: 0.0
+    final_minus_single_ci_upper_lt: 0.0
+    full_minus_aux_e2e_ci_upper_lt: 0.0
+    natural_gate_brier_below_base_all_sizes: true
+    natural_gate_nll_below_base_all_sizes: true
+seeds: [101, 202, 303, 404, 505]
+save_checkpoint: true

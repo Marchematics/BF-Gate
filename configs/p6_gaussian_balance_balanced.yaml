@@ -1,0 +1,50 @@
+schema: bf_gate_gaussian_balance_ablation_balanced_v1
+family: gaussian
+gaussian:
+  d: 8
+  k1: 8
+  k2: 8
+  tau: 1.0
+  sigma: 0.5
+library_sizes:
+  low: 2
+  critical: 10
+  high: 112
+training_level: high
+training_levels: [high]
+analysis_primary: all_evaluation_sizes
+gate_training_library_size: 112
+model:
+  d_model: 64
+  expert_layers: 2
+  gate_layers: 2
+  n_heads: 4
+  mlp_ratio: 2
+  dropout: 0.0
+  expert_kind: learned_ridge
+  ridge_initial: 1.0
+  expert_lr: 0.02
+training_collision_probability: 0.5
+loss:
+  lambda_collision: 1.0
+  lambda_single: 1.0
+  lambda_common: 1.0
+optimizer:
+  lr: 0.0008
+  min_lr: 0.00008
+  betas: [0.9, 0.95]
+  weight_decay: 0.0
+  grad_clip: 1.0
+training:
+  steps: 8000
+  gate_only_steps: 6000
+  batch_size: 256
+  eval_every: 1000
+evaluation:
+  monitor_examples: 2048
+  examples_per_library: 1024
+  libraries: 64
+  balanced_gate_examples: 65536
+  batch_size: 512
+seeds: [101, 202, 303, 404, 505]
+save_checkpoint: true

@@ -1,0 +1,70 @@
+schema: bf_gate_gaussian_confirmatory_v1
+family: gaussian
+gaussian:
+  d: 8
+  k1: 8
+  k2: 8
+  tau: 1.0
+  sigma: 0.5
+library_sizes:
+  low: 2
+  critical: 10
+  high: 112
+training_level: low
+training_levels: [low]
+analysis_primary: all_evaluation_sizes
+gate_training_library_size: 2
+model:
+  d_model: 64
+  expert_layers: 2
+  gate_layers: 2
+  n_heads: 4
+  mlp_ratio: 2
+  dropout: 0.0
+  expert_kind: learned_ridge
+  ridge_initial: 1.0
+  expert_lr: 0.02
+supervised_e2e_model:
+  d_model: 64
+  layers: 2
+  n_heads: 4
+  mlp_ratio: 2
+  dropout: 0.0
+training_collision_probability: 0.5
+loss:
+  lambda_collision: 1.0
+  lambda_single: 1.0
+  lambda_common: 1.0
+optimizer:
+  lr: 0.0008
+  min_lr: 0.00008
+  betas: [0.9, 0.95]
+  weight_decay: 0.0
+  grad_clip: 1.0
+training:
+  steps: 8000
+  gate_only_steps: 6000
+  batch_size: 256
+  eval_every: 1000
+evaluation:
+  monitor_examples: 2048
+  examples_per_library: 1024
+  libraries: 64
+  balanced_gate_examples: 65536
+  batch_size: 512
+analysis:
+  bootstrap_draws: 2000
+  reliability_bins: 15
+  primary_outcomes:
+    - aggregate_bayes_gap_closed
+    - final_minus_exact_single_mse
+    - natural_gate_brier
+    - natural_gate_nll
+  primary_gates:
+    aggregate_gap_closed_ci_lower_gt: 0.0
+    final_minus_exact_single_ci_upper_lt: 0.0
+    full_minus_aux_e2e_ci_upper_lt: 0.0
+    natural_gate_brier_below_base_all_sizes: true
+    natural_gate_nll_below_base_all_sizes: true
+seeds: [101, 202, 303, 404, 505]
+save_checkpoint: true

@@ -34,16 +34,17 @@ For electricity experiments, obtain [ElectricityLoadDiagrams20112014](https://do
 
 ## Matched comparisons
 
-The normalized likelihood-ratio example uses the same sample grid for every dimension and supervision source. For the paired Markov comparison, the three networks share initial predictions and random streams. CPU runs use one thread per process.
+The normalized likelihood-ratio example in the sample-size study uses the same sample grid for every dimension and supervision source. For Table 2 and Figure 4, the three networks share initial predictions and random streams. CPU runs use one thread per process.
 
 ```bash
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 python experiments/normalized_evidence.py
 python experiments/run_markov_supervision_curves.py --shared-evidence --config configs/markov_shared_evidence.json --device cpu --output results/matched
 python experiments/summarize_shared_evidence.py results/matched/learning_curves.csv
+python experiments/plot_shared_evidence.py results/matched/learning_curves.csv --output results/markov.pdf
 ```
 
-For the electricity comparisons, prepare the data as above. The fitted constant minimizes squared error on calibration clients, weighting the classes by their deployment frequencies.
+For the electricity comparisons in Table 4, prepare the data as above. The fitted constant minimizes squared error on calibration clients, weighting the classes by their deployment frequencies.
 
 ```bash
 for seed in 101 202 303 404 505; do

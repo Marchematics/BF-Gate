@@ -33,7 +33,8 @@
   "channels": [
     "passive",
     "natural_id",
-    "balanced"
+    "balanced",
+    "crossed"
   ],
   "seeds": [
     1201,

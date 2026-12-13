@@ -1,4 +1,4 @@
-"""Train one Markov evidence encoder under three supervision channels."""
+"""Train one Markov evidence encoder with labeled or unlabeled pairs."""
 from __future__ import annotations
 
 import argparse
@@ -117,7 +117,21 @@ def main() -> None:
                     positive_prob = 0.5 if channel == "balanced" else 1.0 / m
                     batch = draw_batch(cfg, int(config["training_batch"]), device, positive_prob=positive_prob)
                     score = model(batch["tokens"])
-                    if channel == "passive":
+                    if channel == "crossed":
+                        # A cyclic shift pairs independent paths without reading labels.
+                        # Equal class sampling gives logit log(dP_M/dP_0).
+                        tokens = batch["tokens"].clone()
+                        start = cfg.length + 3
+                        second = tokens[:, start:start + cfg.length + 1]
+                        if len(tokens) < 2:
+                            raise ValueError("Crossing requires at least two pairs.")
+                        second.copy_(second.roll(1, dims=0))
+                        mixed = model(tokens)
+                        def log_ratio(s):
+                            return F.softplus(s - math.log(m - 1)) + math.log1p(-1 / m)
+                        loss = 0.5 * (F.softplus(-log_ratio(score)).mean()
+                                      + F.softplus(log_ratio(mixed)).mean())
+                    elif channel == "passive":
                         posterior = torch.sigmoid(score - math.log(m - 1.0))
                         predictive = batch["mu1"] + posterior[:, None] * (batch["mu12"] - batch["mu1"])
                         loss = F.nll_loss(torch.log(predictive.clamp_min(1e-8)), batch["query_target"])

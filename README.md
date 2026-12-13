@@ -34,7 +34,7 @@ For electricity experiments, obtain [ElectricityLoadDiagrams20112014](https://do
 
 ## Matched comparisons
 
-The normalized likelihood-ratio example in the sample-size study uses the same sample grid for every dimension and supervision source. For Table 2 and Figure 4, all networks share initial predictions and random streams. Table 2 also includes an unlabeled network that distinguishes original pairs from pairs formed by shifting the second path by one row within each batch. The joint control adds this contrastive loss to next-state log loss on the same pairs. CPU runs use one thread per process.
+The normalized likelihood-ratio example in the sample-size study uses the same sample grid for every dimension and supervision source. For Table 2 and Figure 4, all networks share initial predictions and random streams. Table 2 also includes an unlabeled network that distinguishes original pairs from pairs formed by shifting the second path by one row within each batch. The joint control adds this contrastive loss to next-state log loss on the same pairs. CPU runs use one thread per process. [Mean recovery at all checkpoints](summaries/markov.json) includes initialization and early training for every library size.
 
 ```bash
 export CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1

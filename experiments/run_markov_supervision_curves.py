@@ -117,7 +117,7 @@ def main() -> None:
                     positive_prob = 0.5 if channel == "balanced" else 1.0 / m
                     batch = draw_batch(cfg, int(config["training_batch"]), device, positive_prob=positive_prob)
                     score = model(batch["tokens"])
-                    if channel == "crossed":
+                    if channel in ("crossed", "joint"):
                         # A cyclic shift pairs independent paths without reading labels.
                         # Equal class sampling gives logit log(dP_M/dP_0).
                         tokens = batch["tokens"].clone()
@@ -131,11 +131,12 @@ def main() -> None:
                             return F.softplus(s - math.log(m - 1)) + math.log1p(-1 / m)
                         loss = 0.5 * (F.softplus(-log_ratio(score)).mean()
                                       + F.softplus(log_ratio(mixed)).mean())
-                    elif channel == "passive":
+                    if channel in ("passive", "joint"):
                         posterior = torch.sigmoid(score - math.log(m - 1.0))
                         predictive = batch["mu1"] + posterior[:, None] * (batch["mu12"] - batch["mu1"])
-                        loss = F.nll_loss(torch.log(predictive.clamp_min(1e-8)), batch["query_target"])
-                    else:
+                        query_loss = F.nll_loss(torch.log(predictive.clamp_min(1e-8)), batch["query_target"])
+                        loss = query_loss if channel == "passive" else loss + query_loss
+                    elif channel != "crossed":
                         # The evidence head sees the same prior offset at training and deployment
                         # for natural pairs. Balanced training has log prior odds zero.
                         logit = score

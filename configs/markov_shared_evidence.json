@@ -34,7 +34,8 @@
     "passive",
     "natural_id",
     "balanced",
-    "crossed"
+    "crossed",
+    "joint"
   ],
   "seeds": [
     1201,

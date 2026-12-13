@@ -22,6 +22,8 @@ def main():
     styles = [("passive", "Query", "#319C80", "v", "-"),
               ("natural_id", "Natural relation", "#E57650", "^", "--"),
               ("balanced", "Balanced relation", "#657FBE", "s", "-.")]
+    if "crossed" in data.channel.values:
+        styles.insert(1, ("crossed", "Crossed", "#8E5486", "D", ":"))
     for k, (ax, m) in enumerate(zip(axes, [8, 32, 64, 128])):
         for key, label, color, marker, ls in styles:
             group = data[(data.M == m) & (data.channel == key)].groupby("training_examples").action_r2
@@ -43,8 +45,8 @@ def main():
         ax.axhline(0, color=".6", lw=.5, zorder=0)
     axes[0].set_ylabel("Action recovery", labelpad=2)
     fig.text(.53,.032,"Training pairs (units of 1,024)",ha="center")
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=3,
-               frameon=False, borderaxespad=0, handlelength=2)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=len(styles),
+               frameon=False, borderaxespad=0, handlelength=1.8, columnspacing=1.25)
     fig.savefig(args.output)
 
 

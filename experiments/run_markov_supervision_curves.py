@@ -63,11 +63,15 @@ def evaluate(model: torch.nn.Module, batch: dict[str, torch.Tensor], m: int, cha
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--shared-evidence", action="store_true",
+                        help="Use the same initial deployment logit and training streams across channels.")
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     config = json.loads(args.config.read_text())
+    if args.shared_evidence:
+        config["shared_evidence"] = True
     if args.output.exists():
         raise FileExistsError(args.output)
     args.output.mkdir(parents=True)
@@ -95,7 +99,7 @@ def main() -> None:
                 )
                 for step in range(max_step + 1):
                     if step in checkpoints:
-                        metrics = evaluate(model, evaluation, m, channel)
+                        metrics = evaluate(model, evaluation, m, "balanced" if args.shared_evidence else channel)
                         row = {
                             "seed": seed,
                             "M": m,
@@ -108,7 +112,8 @@ def main() -> None:
                         print(json.dumps(row), flush=True)
                     if step == max_step:
                         break
-                    seed_all(keyed_seed(config["run_id"], seed, m, channel, step + 1, "training"))
+                    stream = "paired" if args.shared_evidence else channel
+                    seed_all(keyed_seed(config["run_id"], seed, m, stream, step + 1, "training"))
                     positive_prob = 0.5 if channel == "balanced" else 1.0 / m
                     batch = draw_batch(cfg, int(config["training_batch"]), device, positive_prob=positive_prob)
                     score = model(batch["tokens"])
@@ -117,7 +122,12 @@ def main() -> None:
                         predictive = batch["mu1"] + posterior[:, None] * (batch["mu12"] - batch["mu1"])
                         loss = F.nll_loss(torch.log(predictive.clamp_min(1e-8)), batch["query_target"])
                     else:
-                        loss = F.binary_cross_entropy_with_logits(score, batch["same"])
+                        # The evidence head sees the same prior offset at training and deployment
+                        # for natural pairs. Balanced training has log prior odds zero.
+                        logit = score
+                        if args.shared_evidence and channel == "natural_id":
+                            logit = score - math.log(m - 1.0)
+                        loss = F.binary_cross_entropy_with_logits(logit, batch["same"])
                     optimizer.zero_grad(set_to_none=True)
                     loss.backward()
                     torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)

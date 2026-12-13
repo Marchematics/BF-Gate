@@ -1,0 +1,52 @@
+{
+  "run_id": "markov_supervision_curves_v1",
+  "states": 4,
+  "context_transitions": 16,
+  "dirichlet_alpha": 0.7,
+  "d_model": 96,
+  "training_batch": 512,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "checkpoints": [
+    0,
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    512,
+    1024
+  ],
+  "evaluation_examples": 16384,
+  "library_sizes": [
+    4,
+    8,
+    16,
+    32,
+    64,
+    128
+  ],
+  "channels": [
+    "passive",
+    "natural_id",
+    "balanced"
+  ],
+  "seeds": [
+    1201,
+    1202,
+    1203,
+    1204,
+    1205,
+    1206,
+    1207,
+    1208,
+    1209,
+    1210,
+    1211,
+    1212
+  ]
+}

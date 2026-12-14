@@ -127,17 +127,18 @@ def _episodes_from_assignments(
     week2 = week_start + (
         (week1 - week_start + rng.integers(1, weeks, size=count)) % weeks
     )
-    position1 = rng.integers(SLOTS_PER_WEEK, size=(count, context_points))
-    position2 = rng.integers(SLOTS_PER_WEEK, size=(count, context_points))
-    query_position = rng.integers(SLOTS_PER_WEEK, size=count)
+    slots = len(data.slot_features)
+    position1 = rng.integers(slots, size=(count, context_points))
+    position2 = rng.integers(slots, size=(count, context_points))
+    query_position = rng.integers(slots, size=count)
     overlap = np.any(position1 == query_position[:, None], axis=1)
     while np.any(overlap):
-        query_position[overlap] = rng.integers(SLOTS_PER_WEEK, size=int(np.sum(overlap)))
+        query_position[overlap] = rng.integers(slots, size=int(np.sum(overlap)))
         overlap = np.any(position1 == query_position[:, None], axis=1)
 
-    time1 = week1[:, None] * SLOTS_PER_WEEK + position1
-    time2 = week2[:, None] * SLOTS_PER_WEEK + position2
-    query_time = week1 * SLOTS_PER_WEEK + query_position
+    time1 = week1[:, None] * slots + position1
+    time2 = week2[:, None] * slots + position2
+    query_time = week1 * slots + query_position
     y1 = data.values[time1, client1[:, None]].astype(np.float64)
     y2 = data.values[time2, client2[:, None]].astype(np.float64)
     target = data.values[query_time, client1].astype(np.float64)

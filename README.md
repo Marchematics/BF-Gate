@@ -52,3 +52,20 @@ for seed in 101 202 303 404 505; do
 done
 python experiments/compare_electricity_weights.py --results results
 ```
+
+## Partial labels, recurring tasks and traffic
+
+For the sign model, use [posterior weights](summaries/partial_labels.json) for query responses and partial labels. The normalized evidence script supplies the natural and balanced comparison and a sign-moment query estimator. Table 3 compares six training rules on [fixed and fresh Markov libraries](summaries/markov_fixed.json) with the same test pairs. Select one available GPU.
+
+```bash
+mkdir -p results
+python experiments/partial_labels.py > results/partial_labels.json
+CUDA_VISIBLE_DEVICES=0 python experiments/fixed_library.py results/fixed
+python experiments/summarize_fixed.py results/fixed > results/markov_fixed.json
+```
+
+For [traffic transfer](summaries/traffic_fit.json), prepare electricity as above and obtain the original [UCI PEMS-SF archive](https://archive.ics.uci.edu/ml/machine-learning-databases/00204/PEMS-SF.zip) on the server. The script restores chronological order and repeats the station split eight times. The electricity classifier stays frozen. Results ending in `_fit` use two pooling weights estimated from traffic calibration responses.
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python experiments/traffic_transfer.py data/pems/pems.zip results/traffic_fit.json
+```
